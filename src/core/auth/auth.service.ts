@@ -53,34 +53,40 @@ export class AuthService {
       throw new BadRequestException('Google account has no email');
     }
 
-    let user = await this.prisma.user.findFirst({
-      where: {
-        OR: [{ socialite_id: googleId, socialite_name: 'google' }, { email }],
-      },
+    let socialiteRecord = await this.prisma.userSocialite.findFirst({
+      where: { socialite_id: googleId, socialite_name: 'google' },
+      include: { user: true },
     });
 
-    if (!user) {
-      user = await this.prisma.user.create({
+    if (!socialiteRecord) {
+      let user = await this.prisma.user.findFirst({
+        where: { email },
+      });
+
+      if (!user) {
+        user = await this.prisma.user.create({
+          data: {
+            email,
+            name,
+            avatar_uri: picture,
+          },
+        });
+      }
+
+      await this.prisma.userSocialite.create({
         data: {
-          email,
-          name,
-          socialite_name: 'google',
+          user_id: user.id,
           socialite_id: googleId,
-          avatar_uri: picture,
+          socialite_name: 'google',
         },
       });
-    } else if (!user.socialite_id) {
-      user = await this.prisma.user.update({
-        where: { id: user.id },
-        data: {
-          name,
-          socialite_id: googleId,
-          socialite_name: 'google',
-          avatar_uri: picture,
-        },
+      userSocialite = await this.prisma.userSocialite.findFirst({
+        where: { socialite_id: googleId, socialite_name: 'google' },
+        include: { user: true },
       });
     }
-
+    
+    const user = socialiteRecord.user;
     const payloadJwt = { sub: user.id, email: user.email };
 
     const access_token = await this.jwtService.signAsync(payloadJwt);
