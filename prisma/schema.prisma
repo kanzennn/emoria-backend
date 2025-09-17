@@ -20,11 +20,27 @@ model User {
   name        String?
   password    String?
   avatar_uri String?
-  socialite_id    String?
-  socialite_name   String?
   created_at  DateTime @default(now())
   updated_at  DateTime @updatedAt
   deleted_at  DateTime?
 
+  socialites  UserSocialite[]
+
   @@map("users")
+  @@index([email], name: "users_email_key", map: "users_email_key", sort: Asc, length: 191, type: "btree", where: "deleted_at IS NULL")
+  @@unique([email], name: "users_email_unique", where: "deleted_at IS NULL")
+}
+
+model UserSocialite {
+  id              String   @id @default(uuid())
+  user_id         String
+  socialite_name  String
+  socialite_id    String
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("user_socialites")
+  @@unique([socialite_name, socialite_id])
 }
