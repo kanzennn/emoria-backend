@@ -27,8 +27,6 @@ model User {
   socialites  UserSocialite[]
 
   @@map("users")
-  @@index([email], name: "users_email_key", map: "users_email_key", sort: Asc, length: 191, type: "btree", where: "deleted_at IS NULL")
-  @@unique([email], name: "users_email_unique", where: "deleted_at IS NULL")
 }
 
 model UserSocialite {
@@ -38,6 +36,7 @@ model UserSocialite {
   socialite_id    String
   created_at      DateTime @default(now())
   updated_at      DateTime @updatedAt
+  deleted_at      DateTime?
 
   user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
