@@ -4,6 +4,7 @@ CREATE TABLE "public"."users" (
     "email" TEXT NOT NULL,
     "name" TEXT,
     "password" TEXT,
+    "avatar_uri" TEXT,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
     "deleted_at" TIMESTAMP(3),
