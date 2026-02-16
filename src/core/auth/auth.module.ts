@@ -4,14 +4,20 @@ import { AuthControllerV1 } from './auth.controller';
 import { PrismaService } from 'src/common/services/prisma/prisma.service';
 import { GoogleOauthService } from 'src/common/services/prisma/google-oauth.service';
 import { JwtModule } from '@nestjs/jwt';
-import { jwtConfig } from 'src/config/jwt.config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 
 @Module({
   imports: [
-    JwtModule.register({
+    ConfigModule,
+    JwtModule.registerAsync({
       global: true,
-      secret: jwtConfig.secret,
-      signOptions: { expiresIn: jwtConfig.expiresIn },
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        secret: config.get<string>('jwt.secret', { infer: true }),
+        signOptions: {
+          expiresIn: config.get<string>('jwt.expiresIn', { infer: true }),
+        },
+      }),
     }),
   ],
   controllers: [AuthControllerV1],

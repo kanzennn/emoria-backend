@@ -11,12 +11,15 @@ import appConfig from './config/app.config';
 import s3Config from './config/s3.config';
 import { AuthModule } from './core/auth/auth.module';
 import { LoggerMiddleware } from './common/middleware/logger/logger.middleware';
+import { validateEnv } from './config/validation/validate.env';
+import { jwtConfig } from './config';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [appConfig, s3Config],
+      load: [appConfig, s3Config, jwtConfig],
+      validate: validateEnv,
     }),
     AuthModule,
   ],

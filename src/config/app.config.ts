@@ -1,4 +1,6 @@
-export default () => ({
-  APP_NAME: process.env.APP_NAME || 'My App',
-  APP_PORT: process.env.APP_PORT || 3000,
-});
+import { registerAs } from '@nestjs/config';
+
+export default registerAs('app', () => ({
+  name: process.env.APP_NAME!,
+  port: Number(process.env.APP_PORT),
+}));

@@ -73,19 +73,16 @@ export class AuthService {
         });
       }
 
-      await this.prisma.userSocialite.create({
+      socialiteRecord = await this.prisma.userSocialite.create({
         data: {
           user_id: user.id,
           socialite_id: googleId,
           socialite_name: 'google',
         },
-      });
-      userSocialite = await this.prisma.userSocialite.findFirst({
-        where: { socialite_id: googleId, socialite_name: 'google' },
         include: { user: true },
       });
     }
-    
+
     const user = socialiteRecord.user;
     const payloadJwt = { sub: user.id, email: user.email };
 

@@ -3,11 +3,25 @@ import { AppModule } from './app.module';
 import { UnprocessableEntityException, ValidationPipe } from '@nestjs/common';
 import helmet from 'helmet';
 import { Logger, VersioningType } from '@nestjs/common';
-import appConfig from './config/app.config';
 import cookieParser from 'cookie-parser';
+import { ConfigService, ConfigType } from '@nestjs/config';
+import { appConfig } from './config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  const configService = app.get(ConfigService);
+
+  const appCfg = configService.get<ConfigType<typeof appConfig>>('app', {
+    infer: true,
+  }) as ConfigType<typeof appConfig> | undefined;
+
+  if (!appCfg) {
+    throw new Error('App config not loaded');
+  }
+
+  const port = appCfg.port;
+  const appName = appCfg.name;
 
   app.use(cookieParser());
 
@@ -58,8 +72,8 @@ async function bootstrap() {
   );
 
   app.use(helmet());
-  await app.listen(appConfig().APP_PORT ?? 3000);
+  await app.listen(port);
   const logger = new Logger();
-  logger.log(`This app running at port ${appConfig().APP_PORT}`);
+  logger.log(`${appName} running at port ${port}`);
 }
 bootstrap();
